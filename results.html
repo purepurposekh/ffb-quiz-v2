@@ -6,6 +6,36 @@
   <title>Your Results | Tracy Harris Co</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <style>
+    /* Results page overrides */
+    .results-header h1 {
+      font-size: 32px;
+    }
+    .focus-badge {
+      display: inline-block;
+      background-color: #C9A96E;
+      color: #FAF8F4;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      margin-bottom: 1.5rem;
+    }
+    .score-name {
+      font-size: 1.5rem;
+    }
+    .score-card.highlight .score-name {
+      font-size: 1.6rem;
+      font-weight: 400;
+    }
+    @media (min-width: 601px) {
+      .results-header h1 {
+        font-size: 40px;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -96,7 +126,7 @@
         build: "Build",
         sell: "Sell",
         lead: "Lead",
-        fresh: "FRESH"
+        fresh: "F.R.E.S.H."
       };
 
       var pillarTags = {
@@ -157,8 +187,8 @@
       // Render focus area + quick wins
       // -----------------------------------------------
       var wins = quickWins[lowestPillar];
-      var focusHTML = '<h2>Your Focus Area</h2>';
-      focusHTML += '<p class="focus-pillar">' + pillarLabels[lowestPillar] + '</p>';
+      var focusHTML = '<span class="focus-badge">Your Focus Area</span>';
+      focusHTML += '<h2 style="font-style:italic;margin-bottom:0.5rem;">' + pillarLabels[lowestPillar] + '</h2>';
       focusHTML += '<p style="margin-bottom:2rem;">This is where your business could use the most attention right now. Here are three things you can do this week to start shifting things.</p>';
       focusHTML += '<ol class="quick-wins">';
       wins.forEach(function(win, i) {
