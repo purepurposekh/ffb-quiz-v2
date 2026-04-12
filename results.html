@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Results | Tracy Harris Co</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+</head>
+<body>
+
+  <div class="results-wrapper container">
+
+    <!-- Header -->
+    <div class="results-header">
+      <h1>Your Results Are In</h1>
+      <p>Here is how your business scored across the four key pillars.</p>
+    </div>
+
+    <!-- Score bars -->
+    <div class="scores-section" id="scoresSection">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Focus area + quick wins -->
+    <div class="focus-section" id="focusSection">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Email capture -->
+    <div class="email-section">
+      <h2>Save Your Results</h2>
+      <p>Pop your details in below and we will send your full breakdown straight to your inbox.</p>
+
+      <form class="email-form" id="emailForm">
+        <div class="form-field">
+          <input type="text" name="firstName" placeholder="First name" required>
+        </div>
+        <div class="form-field">
+          <input type="email" name="email" placeholder="Email address" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Send My Results</button>
+        <p class="form-message" id="formMessage"></p>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Want Tracy to Walk You Through Your Next Steps?</h2>
+      <p>Join the next free workshop and get a clear plan for your business.</p>
+      <a
+        href="https://tracyharris.co/workshop"
+        class="btn"
+        target="_blank"
+        rel="noopener"
+      >Register for the Workshop</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    &copy; 2026 Tracy Harris Co. All rights reserved.
+  </footer>
+
+  <script>
+    (function() {
+      // -----------------------------------------------
+      // Quick wins data for each pillar
+      // -----------------------------------------------
+      var quickWins = {
+        build: [
+          "Write your one-sentence offer statement. Who do you help, what do you help them do, and what is the outcome? Clarity here changes everything.",
+          "Interview three past or ideal clients this week. Ask what their biggest frustration is right now. Use their exact words in your messaging.",
+          "Audit your pricing. Are you charging based on the transformation you deliver, or just what feels comfortable? Revisit your numbers with fresh eyes."
+        ],
+        sell: [
+          "Map out your current lead path. Where do new people find you, and what happens next? If there is no clear path, that is your first fix.",
+          "Create one piece of content this week that directly addresses a pain point your ideal client has. End with a clear invitation to take the next step.",
+          "Practice your sales conversation out loud. The more natural it feels, the less \"salesy\" it sounds. Role-play with a friend or record yourself."
+        ],
+        lead: [
+          "Document your top three recurring tasks as simple step-by-step checklists. Systems do not have to be fancy. They just have to exist.",
+          "Identify the one task you should not be doing anymore and create a brief for someone else to take it over, even if that hire is months away.",
+          "Set up a weekly CEO check-in with yourself. Fifteen minutes, every Monday. Review what is working, what is not, and what needs your attention."
+        ],
+        fresh: [
+          "Block out your non-negotiable personal time on your calendar first, before you add work commitments. Your business should fit around your life.",
+          "Identify the one thing in your business that drains you the most. Write down three options for removing, delegating, or restructuring it.",
+          "Take a Freedom Friday this week. One full day off. No emails, no socials, no \"just quickly\" tasks. Rest is a business strategy."
+        ]
+      };
+
+      var pillarLabels = {
+        build: "Build",
+        sell: "Sell",
+        lead: "Lead",
+        fresh: "FRESH"
+      };
+
+      var pillarTags = {
+        build: "Quiz: Builder",
+        sell: "Quiz: Seller",
+        lead: "Quiz: Leader",
+        fresh: "Quiz: FRESH"
+      };
+
+      // -----------------------------------------------
+      // Read scores from sessionStorage
+      // -----------------------------------------------
+      var scoresRaw = sessionStorage.getItem('quizScores');
+      if (!scoresRaw) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      var scores = JSON.parse(scoresRaw);
+
+      // Find lowest pillar
+      var lowestPillar = 'build';
+      var lowestScore = scores.build;
+      Object.keys(scores).forEach(function(key) {
+        if (scores[key] < lowestScore) {
+          lowestScore = scores[key];
+          lowestPillar = key;
+        }
+      });
+
+      // -----------------------------------------------
+      // Render score bars
+      // -----------------------------------------------
+      var scoresHTML = '';
+      Object.keys(pillarLabels).forEach(function(key) {
+        var isLowest = key === lowestPillar;
+        scoresHTML += '<div class="score-card' + (isLowest ? ' highlight' : '') + '">';
+        scoresHTML += '  <div class="score-label">';
+        scoresHTML += '    <span class="score-name">' + pillarLabels[key] + (isLowest ? ' ✦ Focus Area' : '') + '</span>';
+        scoresHTML += '    <span class="score-value">' + scores[key] + '%</span>';
+        scoresHTML += '  </div>';
+        scoresHTML += '  <div class="score-bar-track">';
+        scoresHTML += '    <div class="score-bar-fill" data-width="' + scores[key] + '"></div>';
+        scoresHTML += '  </div>';
+        scoresHTML += '</div>';
+      });
+      document.getElementById('scoresSection').innerHTML = scoresHTML;
+
+      // Animate bars
+      setTimeout(function() {
+        var fills = document.querySelectorAll('.score-bar-fill');
+        fills.forEach(function(el) {
+          el.style.width = el.getAttribute('data-width') + '%';
+        });
+      }, 100);
+
+      // -----------------------------------------------
+      // Render focus area + quick wins
+      // -----------------------------------------------
+      var wins = quickWins[lowestPillar];
+      var focusHTML = '<h2>Your Focus Area</h2>';
+      focusHTML += '<p class="focus-pillar">' + pillarLabels[lowestPillar] + '</p>';
+      focusHTML += '<p style="margin-bottom:2rem;">This is where your business could use the most attention right now. Here are three things you can do this week to start shifting things.</p>';
+      focusHTML += '<ol class="quick-wins">';
+      wins.forEach(function(win, i) {
+        focusHTML += '<li><span class="win-number">' + (i + 1) + '.</span>' + win + '</li>';
+      });
+      focusHTML += '</ol>';
+      document.getElementById('focusSection').innerHTML = focusHTML;
+
+      // -----------------------------------------------
+      // Email form submission (ActiveCampaign)
+      // -----------------------------------------------
+      var AC_API_URL = 'https://mumswithhustle97268.api-us1.com/api/3';
+      // PLACEHOLDER: move this to a serverless function before going live
+      var AC_API_KEY = 'PLACEHOLDER_API_KEY';
+
+      document.getElementById('emailForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var form = e.target;
+        var firstName = form.firstName.value.trim();
+        var email = form.email.value.trim();
+        var msgEl = document.getElementById('formMessage');
+
+        if (!firstName || !email) {
+          msgEl.textContent = 'Please fill in both fields.';
+          msgEl.className = 'form-message error';
+          return;
+        }
+
+        // Disable button
+        var btn = form.querySelector('button');
+        btn.textContent = 'Sending...';
+        btn.disabled = true;
+
+        // Build AC payload
+        var payload = {
+          contact: {
+            email: email,
+            firstName: firstName,
+            fieldValues: [
+              { field: "build_score", value: String(scores.build) },
+              { field: "sell_score", value: String(scores.sell) },
+              { field: "lead_score", value: String(scores.lead) },
+              { field: "fresh_score", value: String(scores.fresh) }
+            ]
+          }
+        };
+
+        // POST to ActiveCampaign
+        // NOTE: This will need a serverless proxy (Cloudflare Worker) to avoid CORS + key exposure
+        fetch(AC_API_URL + '/contacts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Api-Token': AC_API_KEY
+          },
+          body: JSON.stringify(payload)
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (data.contact && data.contact.id) {
+            // Add tag based on lowest pillar
+            var contactId = data.contact.id;
+            return addTag(contactId, pillarTags[lowestPillar]);
+          }
+          throw new Error('Contact creation failed');
+        })
+        .then(function() {
+          msgEl.textContent = 'Done! Check your inbox.';
+          msgEl.className = 'form-message';
+          btn.textContent = 'Sent ✓';
+        })
+        .catch(function(err) {
+          console.error('AC Error:', err);
+          // In placeholder mode, show success anyway for testing
+          if (AC_API_KEY === 'PLACEHOLDER_API_KEY') {
+            msgEl.textContent = 'Results saved! (AC integration pending, connect API key to go live.)';
+            msgEl.className = 'form-message';
+            btn.textContent = 'Saved ✓';
+          } else {
+            msgEl.textContent = 'Something went wrong. Please try again.';
+            msgEl.className = 'form-message error';
+            btn.textContent = 'Send My Results';
+            btn.disabled = false;
+          }
+        });
+      });
+
+      function addTag(contactId, tagName) {
+        // First, find or create the tag
+        return fetch(AC_API_URL + '/tags', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Api-Token': AC_API_KEY
+          },
+          body: JSON.stringify({
+            tag: {
+              tag: tagName,
+              tagType: "contact",
+              description: "FFB Business Focus Quiz result"
+            }
+          })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          var tagId = data.tag ? data.tag.id : null;
+          if (!tagId) return;
+
+          // Apply tag to contact
+          return fetch(AC_API_URL + '/contactTags', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Api-Token': AC_API_KEY
+            },
+            body: JSON.stringify({
+              contactTag: {
+                contact: contactId,
+                tag: tagId
+              }
+            })
+          });
+        });
+      }
+
+    })();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business Focus Quiz | Tracy Harris Co</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+
+  <!-- SurveyJS CSS -->
+  <link href="https://unpkg.com/survey-core@1.9.138/survey-core.min.css" rel="stylesheet">
+</head>
+<body>
+
+  <div class="quiz-wrapper">
+    <div class="quiz-header">
+      <h2>Your Business Focus Quiz</h2>
+    </div>
+
+    <div class="quiz-container">
+      <div id="surveyElement"></div>
+    </div>
+  </div>
+
+  <!-- SurveyJS JS -->
+  <script src="https://unpkg.com/survey-core@1.9.138/survey.core.min.js"></script>
+  <script src="https://unpkg.com/survey-js-ui@1.9.138/survey-js-ui.min.js"></script>
+
+  <script>
+    // Load quiz data and initialise SurveyJS
+    fetch('quiz-data.json')
+      .then(function(res) { return res.json(); })
+      .then(function(quizData) {
+        var survey = new Survey.Model(quizData);
+
+        // Apply custom theme overrides
+        survey.applyTheme({
+          cssVariables: {
+            "--sjs-general-backcolor": "transparent",
+            "--sjs-general-backcolor-dim": "#FAF8F4",
+            "--sjs-primary-backcolor": "#3D2B1F",
+            "--sjs-primary-forecolor": "#FAF8F4",
+            "--sjs-border-default": "#E8DDD0",
+            "--sjs-font-family": "'DM Sans', sans-serif"
+          }
+        });
+
+        // On quiz completion, calculate scores and redirect
+        survey.onComplete.add(function(sender) {
+          var data = sender.data;
+
+          // Calculate pillar scores
+          var scores = {
+            build: Math.round(((data.build_1 || 1) + (data.build_2 || 1) + (data.build_3 || 1)) / 3 * 20),
+            sell:  Math.round(((data.sell_1 || 1)  + (data.sell_2 || 1)  + (data.sell_3 || 1))  / 3 * 20),
+            lead:  Math.round(((data.lead_1 || 1)  + (data.lead_2 || 1))  / 2 * 20),
+            fresh: Math.round(((data.fresh_1 || 1) + (data.fresh_2 || 1)) / 2 * 20)
+          };
+
+          // Store in sessionStorage
+          sessionStorage.setItem('quizScores', JSON.stringify(scores));
+          sessionStorage.setItem('quizRaw', JSON.stringify(data));
+
+          // Redirect to results
+          window.location.href = 'results.html';
+        });
+
+        // Render
+        survey.render(document.getElementById("surveyElement"));
+      })
+      .catch(function(err) {
+        console.error('Failed to load quiz data:', err);
+        document.getElementById('surveyElement').innerHTML =
+          '<p style="text-align:center;padding:40px;color:#A89080;">Unable to load the quiz. Please refresh the page.</p>';
+      });
+  </script>
+
+</body>
+</html>
