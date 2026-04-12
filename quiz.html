@@ -5,76 +5,132 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Business Focus Quiz | Tracy Harris Co</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
-
-  <!-- SurveyJS CSS -->
-  <link href="https://unpkg.com/survey-core@2.5.19/survey-core.min.css" rel="stylesheet">
-  <script src="https://unpkg.com/jquery@3.7.1/dist/jquery.min.js"></script>
+  <style>
+    .quiz-wrap { max-width:600px; margin:0 auto; padding:40px 24px; min-height:100vh; }
+    .progress { height:4px; background:#E8DDD0; border-radius:2px; margin-bottom:40px; }
+    .progress-bar { height:100%; background:#8FA68A; border-radius:2px; transition:width 0.4s ease; }
+    .question-num { font-family:'DM Sans',sans-serif; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#A89080; margin-bottom:16px; }
+    .question-text { font-family:'Cormorant Garamond',serif; font-size:28px; color:#3D2B1F; line-height:1.4; margin-bottom:40px; font-weight:400; }
+    .rating-options { display:flex; flex-direction:column; gap:12px; }
+    .rating-btn { display:block; width:100%; padding:16px 20px; border:1px solid #E8DDD0; border-radius:8px; background:#fff; color:#3D2B1F; font-family:'DM Sans',sans-serif; font-size:15px; text-align:left; cursor:pointer; transition:all 0.2s; }
+    .rating-btn:hover { border-color:#8FA68A; background:#f7f5f2; }
+    .rating-btn.selected { border-color:#8FA68A; background:#8FA68A; color:#fff; }
+    .nav-buttons { display:flex; justify-content:space-between; margin-top:40px; }
+    .btn-back { padding:12px 24px; border:1px solid #E8DDD0; border-radius:6px; background:transparent; color:#A89080; font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; }
+    .btn-back:hover { border-color:#3D2B1F; color:#3D2B1F; }
+    .btn-next { padding:12px 32px; border:none; border-radius:6px; background:#3D2B1F; color:#FAF8F4; font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; opacity:0.4; pointer-events:none; transition:opacity 0.2s; }
+    .btn-next.active { opacity:1; pointer-events:auto; }
+    .btn-next:hover { background:#2a1f15; }
+    .hidden { display:none; }
+    @media(max-width:600px) {
+      .question-text { font-size:24px; }
+      .quiz-wrap { padding:32px 20px; }
+    }
+  </style>
 </head>
 <body>
-
-  <div class="quiz-wrapper">
-    <div class="quiz-header">
-      <h2>Your Business Focus Quiz</h2>
-    </div>
-
-    <div class="quiz-container">
-      <div id="surveyElement"></div>
+  <div class="quiz-wrap">
+    <div class="progress"><div class="progress-bar" id="progressBar" style="width:10%"></div></div>
+    <div class="question-num" id="questionNum">QUESTION 1 OF 10</div>
+    <div class="question-text" id="questionText"></div>
+    <div class="rating-options" id="options"></div>
+    <div class="nav-buttons">
+      <button class="btn-back hidden" id="btnBack" onclick="prevQuestion()">Back</button>
+      <div></div>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Next</button>
     </div>
   </div>
 
-  <!-- SurveyJS JS -->
-  <script src="https://unpkg.com/survey-core@2.5.19/survey.core.min.js"></script>
-  <script src="https://unpkg.com/survey-jquery-ui@2.5.19/survey-jquery-ui.min.js"></script>
-
   <script>
-    // Load quiz data and initialise SurveyJS
-    fetch('quiz-data.json')
-      .then(function(res) { return res.json(); })
-      .then(function(quizData) {
-        var survey = new Survey.Model(quizData);
+    var questions = [
+      { id:"build_1", pillar:"build", text:"I have a clear, defined offer that I can explain in one sentence." },
+      { id:"build_2", pillar:"build", text:"I know exactly who my ideal client is and what problem I solve for them." },
+      { id:"build_3", pillar:"build", text:"My pricing reflects the value I deliver, and I feel confident charging it." },
+      { id:"sell_1", pillar:"sell", text:"I have a consistent way of attracting new leads into my business every week." },
+      { id:"sell_2", pillar:"sell", text:"I have a proven process for converting interested people into paying clients." },
+      { id:"sell_3", pillar:"sell", text:"I feel confident selling my offer without it feeling pushy or awkward." },
+      { id:"lead_1", pillar:"lead", text:"I have systems in place that allow my business to run without me being involved in every decision." },
+      { id:"lead_2", pillar:"lead", text:"I have team members or support who handle tasks I no longer need to do myself." },
+      { id:"lead_3", pillar:"lead", text:"I spend most of my working time on high-value activities, not admin or busywork." },
+      { id:"fresh_1", pillar:"fresh", text:"My business supports the lifestyle I actually want, not the other way around." }
+    ];
 
-        // Apply custom theme overrides
-        survey.applyTheme({
-          cssVariables: {
-            "--sjs-general-backcolor": "transparent",
-            "--sjs-general-backcolor-dim": "#FAF8F4",
-            "--sjs-primary-backcolor": "#3D2B1F",
-            "--sjs-primary-forecolor": "#FAF8F4",
-            "--sjs-border-default": "#E8DDD0",
-            "--sjs-font-family": "'DM Sans', sans-serif"
-          }
-        });
+    var labels = [
+      "Strongly Disagree",
+      "Disagree",
+      "Neutral",
+      "Agree",
+      "Strongly Agree"
+    ];
 
-        // On quiz completion, calculate scores and redirect
-        survey.onComplete.add(function(sender) {
-          var data = sender.data;
+    var answers = {};
+    var current = 0;
 
-          // Calculate pillar scores
-          var scores = {
-            build: Math.round(((data.build_1 || 1) + (data.build_2 || 1) + (data.build_3 || 1)) / 3 * 20),
-            sell:  Math.round(((data.sell_1 || 1)  + (data.sell_2 || 1)  + (data.sell_3 || 1))  / 3 * 20),
-            lead:  Math.round(((data.lead_1 || 1)  + (data.lead_2 || 1))  / 2 * 20),
-            fresh: Math.round(((data.fresh_1 || 1) + (data.fresh_2 || 1)) / 2 * 20)
-          };
+    function renderQuestion() {
+      var q = questions[current];
+      document.getElementById("questionNum").textContent = "QUESTION " + (current + 1) + " OF " + questions.length;
+      document.getElementById("questionText").textContent = q.text;
+      document.getElementById("progressBar").style.width = ((current + 1) / questions.length * 100) + "%";
 
-          // Store in sessionStorage
-          sessionStorage.setItem('quizScores', JSON.stringify(scores));
-          sessionStorage.setItem('quizRaw', JSON.stringify(data));
+      var optionsHTML = "";
+      for (var i = 0; i < 5; i++) {
+        var selected = answers[q.id] === (i + 1) ? " selected" : "";
+        optionsHTML += '<button class="rating-btn' + selected + '" onclick="selectAnswer(' + (i + 1) + ')">' + labels[i] + '</button>';
+      }
+      document.getElementById("options").innerHTML = optionsHTML;
 
-          // Redirect to results
-          window.location.href = 'results.html';
-        });
+      document.getElementById("btnBack").classList.toggle("hidden", current === 0);
+      document.getElementById("btnNext").textContent = current === questions.length - 1 ? "See My Results" : "Next";
+      document.getElementById("btnNext").classList.toggle("active", !!answers[q.id]);
+    }
 
-        // Render using jQuery
-        $("#surveyElement").Survey({ model: survey });
-      })
-      .catch(function(err) {
-        console.error('Failed to load quiz data:', err);
-        document.getElementById('surveyElement').innerHTML =
-          '<p style="text-align:center;padding:40px;color:#A89080;">Unable to load the quiz. Please refresh the page.</p>';
+    function selectAnswer(val) {
+      answers[questions[current].id] = val;
+      var btns = document.querySelectorAll(".rating-btn");
+      btns.forEach(function(btn, i) {
+        btn.classList.toggle("selected", i === val - 1);
       });
-  </script>
+      document.getElementById("btnNext").classList.add("active");
+    }
 
+    function nextQuestion() {
+      if (!answers[questions[current].id]) return;
+      if (current < questions.length - 1) {
+        current++;
+        renderQuestion();
+      } else {
+        calculateAndRedirect();
+      }
+    }
+
+    function prevQuestion() {
+      if (current > 0) {
+        current--;
+        renderQuestion();
+      }
+    }
+
+    function calculateAndRedirect() {
+      var pillars = { build:[], sell:[], lead:[], fresh:[] };
+      for (var key in answers) {
+        var pillar = key.split("_")[0];
+        if (pillars[pillar]) pillars[pillar].push(answers[key]);
+      }
+
+      var scores = {};
+      for (var p in pillars) {
+        var arr = pillars[p];
+        var sum = 0;
+        for (var i = 0; i < arr.length; i++) sum += arr[i];
+        scores[p] = arr.length > 0 ? Math.round((sum / arr.length / 5) * 100) : 0;
+      }
+
+      sessionStorage.setItem("quizScores", JSON.stringify(scores));
+      sessionStorage.setItem("quizAnswers", JSON.stringify(answers));
+      window.location.href = "results.html";
+    }
+
+    renderQuestion();
+  </script>
 </body>
 </html>
