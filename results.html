@@ -7,44 +7,31 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
   <style>
-    /* Results page overrides */
-    .results-header h1 {
-      font-size: 32px;
-    }
-    .focus-badge {
-      display: inline-block;
-      background-color: #C9A96E;
-      color: #FAF8F4;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 500;
-      letter-spacing: 0.12em;
+    /* v4 fine-tuning for results */
+    .results-header h1 em { font-style: italic; }
+    .page-brand {
+      text-align: center;
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 8px 20px;
-      margin-bottom: 1.5rem;
-    }
-    .score-name {
-      font-size: 1.5rem;
-    }
-    .score-card.highlight .score-name {
-      font-size: 1.6rem;
-      font-weight: 400;
-    }
-    @media (min-width: 601px) {
-      .results-header h1 {
-        font-size: 40px;
-      }
+      color: var(--deep-teal);
+      text-decoration: none;
+      display: block;
+      padding: 28px 24px 0;
     }
   </style>
 </head>
 <body>
 
+  <a href="index.html" class="page-brand">Tracy Harris</a>
+
   <div class="results-wrapper container">
 
     <!-- Header -->
     <div class="results-header">
-      <h1>Your Results Are In</h1>
-      <p>Here is how your business scored across the four key pillars.</p>
+      <h1>Your results are <em>in</em>.</h1>
+      <p>Here's how your business scored across the four pillars, and the one area that&apos;s asking for your attention first.</p>
     </div>
 
     <!-- Score bars -->

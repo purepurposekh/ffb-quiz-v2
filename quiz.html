@@ -6,31 +6,24 @@
   <title>Business Focus Quiz | Tracy Harris Co</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <!-- v4 quiz styles now loaded from styles.css -->
   <style>
-    .quiz-wrap { max-width:600px; margin:0 auto; padding:40px 24px; min-height:100vh; }
-    .progress { height:4px; background:#E8DDD0; border-radius:2px; margin-bottom:40px; }
-    .progress-bar { height:100%; background:#8FA68A; border-radius:2px; transition:width 0.4s ease; }
-    .question-num { font-family:'DM Sans',sans-serif; font-size:12px; letter-spacing:3px; text-transform:uppercase; color:#A89080; margin-bottom:8px; }
-    .question-pillar { font-family:'DM Sans',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#C9A96E; margin-bottom:16px; }
-    .question-text { font-family:'Cormorant Garamond',serif; font-size:28px; color:#3D2B1F; line-height:1.4; margin-bottom:40px; font-weight:400; }
-    .rating-options { display:flex; flex-direction:column; gap:12px; }
-    .rating-btn { display:block; width:100%; padding:16px 20px; border:1px solid #E8DDD0; border-radius:8px; background:#fff; color:#3D2B1F; font-family:'DM Sans',sans-serif; font-size:15px; text-align:left; cursor:pointer; transition:all 0.2s; }
-    .rating-btn:hover { border-color:#8FA68A; background:#f7f5f2; }
-    .rating-btn.selected { border-color:#8FA68A; background:#8FA68A; color:#fff; }
-    .nav-buttons { display:flex; justify-content:space-between; margin-top:40px; }
-    .btn-back { padding:12px 24px; border:1px solid #E8DDD0; border-radius:6px; background:transparent; color:#A89080; font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; }
-    .btn-back:hover { border-color:#3D2B1F; color:#3D2B1F; }
-    .btn-next { padding:12px 32px; border:none; border-radius:6px; background:#3D2B1F; color:#FAF8F4; font-family:'DM Sans',sans-serif; font-size:14px; cursor:pointer; opacity:0.4; pointer-events:none; transition:opacity 0.2s; }
-    .btn-next.active { opacity:1; pointer-events:auto; }
-    .btn-next:hover { background:#2a1f15; }
-    .hidden { display:none; }
-    @media(max-width:600px) {
-      .question-text { font-size:24px; }
-      .quiz-wrap { padding:32px 20px; }
+    /* Page-level header with logo/mark */
+    .quiz-header { max-width: 600px; margin: 0 auto; padding: 32px 24px 0; }
+    .quiz-header .brand {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--deep-teal);
+      text-decoration: none;
     }
   </style>
 </head>
 <body>
+  <div class="quiz-header">
+    <a href="index.html" class="brand">Tracy Harris</a>
+  </div>
   <div class="quiz-wrap">
     <div class="progress"><div class="progress-bar" id="progressBar" style="width:5%"></div></div>
     <div class="question-num" id="questionNum">QUESTION 1 OF 20</div>
